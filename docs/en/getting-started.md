@@ -39,6 +39,6 @@ curl -s -X POST "$BASE_URL/v1/setup" \
   -d '{"username": "admin", "password": "YourPassword123!"}'
 ```
 
-Password requirements: ≥8 characters with uppercase, lowercase, digit, and a special character (any printable non-alphanumeric, non-whitespace character; e.g. `!@#$%^&*-_.`).
+Password requirements: at least 8 characters, including both letters and numbers. No more than two identical characters in a row, and not a commonly used password. Adding more characters and punctuation makes it more secure.
 
 Access the interactive API docs at: `http://localhost:6123/docs`
