@@ -4,13 +4,13 @@
 
 | 路由前缀 | 说明 |
 |----------|------|
-| `/v1/task` | 提交 URL 解析任务、查询任务状态、取消任务 |
+| `/v1/task` | 提交 URL 解析任务、查询任务状态、取消任务、列出当前可用于解析的插件 |
 | `/v1/content` | 查询已解析的内容，列出平台和作者 |
 | `/v1/plugins` | 插件管理：安装、更新、配置、启用/禁用 |
 | `/v1/user` | 用户登录、令牌刷新、个人资料、修改密码 |
 | `/v1/admin` | 管理员专属：用户管理 |
 | `/v1/setup` | 首次启动创建管理员 |
-| `/v1/system` | 健康检查、存储状态、日志查看、应用设置、应用重启 |
+| `/v1/system` | 健康检查、管理员核心更新检查、存储状态、日志查看、应用设置、应用重启 |
 
 说明：`/v1/user/token` 是 OAuth2 兼容端点，直接返回 `{ "access_token": "...", "token_type": "bearer" }`，不使用统一 `APIResponse` 包装。
 
@@ -79,11 +79,21 @@ curl -s -X GET "$BASE_URL/v1/task/parser/TASK_ID" \
 curl -s "$BASE_URL/v1/system/health"
 ```
 
+`update_available` 是缓存中的新版本号，没有则为 null。健康检查不返回 release notes。
+
+管理员可以立即刷新这份缓存。响应包含 `version`、`update_available` 和 `release_notes`：
+
+```bash
+curl -s "$BASE_URL/v1/system/check-updates" \
+  -H "Authorization: Bearer ACCESS_TOKEN"
+```
+
 ## 错误码速查表
 
 | 错误码 | 常见 HTTP 状态码 | 位置 | 含义 / 处理建议 |
 |--------|------------------|------|-----------------|
-| `SETUP_FAILED` | `400` | `/v1/setup` | 初始化失败（管理员已存在、用户名冲突、密码不符合要求等） |
+| `SETUP_FAILED` | `400` | `/v1/setup` | 初始化失败（管理员已存在、用户名冲突等） |
+| `REQUEST_VALIDATION_FAILED` | `422` | 带请求体或查询参数的接口 | 请求体或查询参数未通过校验 |
 | `AUTHENTICATION_FAILED` | `401` | `/v1/user/login` | 用户名或密码错误；检查凭据与账号状态 |
 | `INVALID_CREDENTIALS` | `401` | 鉴权依赖 | 令牌无效或过期；重新登录并刷新令牌 |
 | `TASK_NOT_FOUND` | `404` | `/v1/task/*` | 任务 ID 不存在，或当前用户无权访问 |
@@ -98,5 +108,7 @@ curl -s "$BASE_URL/v1/system/health"
 | `LOG_READ_FAILED` | `500` | `/v1/system/logs` | 日志文件读取或解析失败 |
 | `SETTINGS_VALIDATION_FAILED` | `400` | `/v1/system/settings` | 提交的应用设置不符合 schema |
 | `PERSISTED_SETTINGS_INVALID` | `422` | `/v1/system/settings` | 已存储的应用设置无效，无法读取 |
-| `USER_CREATION_FAILED` | `400` | `/v1/admin/users` | 创建用户请求不合法（重名、密码策略等） |
+| `UPDATE_CHECK_FAILED` | `502` | `/v1/system/check-updates`、`/v1/plugins/check-updates` | 无法拉取 GitHub Releases 或插件目录 |
+| `UPDATE_CHECKER_NOT_INITIALIZED` | `500` | `/v1/system/check-updates` | 核心更新检查器尚未启动 |
+| `USER_CREATION_FAILED` | `400` | `/v1/admin/users` | 创建用户请求不合法（重名等） |
 | `ADMIN_PRIVILEGES_REQUIRED` | `403` | 管理员受保护接口 | 当前用户不是管理员 |
