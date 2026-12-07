@@ -54,6 +54,6 @@ docker compose run --rm content-hive contenthive admin reset-password \
 
 Notes:
 - Only users with `is_admin=true` can be reset
-- Password requirements: ≥8 characters with uppercase, lowercase, digit, and a special character (any printable non-alphanumeric, non-whitespace character; e.g. `!@#$%^&*-_.`)
+- Password requirements: at least 8 characters, including both letters and numbers. No more than two identical characters in a row, and not a commonly used password. Adding more characters and punctuation makes it more secure.
 - All sessions for that user are revoked; existing tokens stop working immediately
 - Omit `--password` to be prompted interactively with confirmation
